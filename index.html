@@ -108,7 +108,7 @@ function drawCard(cv,img,text){
   c.strokeStyle='#e2bf5a';c.lineWidth=m(.4);rr(c,W-m(30),m(9),m(20),m(14),m(2));c.stroke();
   c.textAlign='center';c.fillStyle='#cbbf9f';c.font=`${m(1.9)}px 'Press Start 2P'`;c.fillText('FOTO NR.',W-m(20),m(10.6));
   // Polaroid
-  const pw=m(68),pad=m(3),iw=pw-2*pad,ih=iw*1.16,ph=ih+pad+m(10),px=(W-pw)/2,py=m(29);
+  const pw=m(62),pad=m(3),iw=pw-2*pad,ih=iw*1.16,ph=ih+pad+m(10),px=(W-pw)/2,py=m(31);
   c.save();c.translate(px+pw/2,py+ph/2);c.rotate(-2.5*Math.PI/180);
   c.shadowColor='rgba(0,0,0,.6)';c.shadowBlur=m(5);c.shadowOffsetY=m(2);c.fillStyle='#f4ead2';c.fillRect(-pw/2,-ph/2,pw,ph);c.shadowColor='transparent';
   const ix=-pw/2+pad,iy=-ph/2+pad;

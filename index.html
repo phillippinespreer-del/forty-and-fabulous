@@ -53,7 +53,7 @@ input[type=email]{width:100%;margin-top:10px;min-height:52px;padding:12px 14px;b
 .btn[disabled]{opacity:.4;cursor:default}
 .btn.ghost{background:transparent;color:var(--gold);border:1.5px solid var(--gold2)}
 .back{flex:none;width:54px;height:54px;border-radius:27px;border:1.5px solid var(--gold2);background:transparent;color:var(--gold);font-size:22px;cursor:pointer}
-.err{min-height:22px;margin:8px 0 0;color:#f3a37a;font-size:15px}
+.err{flex-shrink:0;min-height:22px;margin:8px 0 0;color:#f3a37a;font-size:15px}
 .sum{margin-top:16px;display:grid;gap:8px;font-size:15px}
 .sum div{border-bottom:1px solid #3a2f1f;padding-bottom:6px}
 .sum b{display:block;font:10px 'Press Start 2P',monospace;letter-spacing:1px;color:var(--gold);margin-bottom:4px;font-weight:400}
@@ -158,6 +158,7 @@ function battery(){
   document.getElementById('pct').textContent='Vorfreude '+p+'\u00a0%';
   document.getElementById('fill').style.width=p+'%';
 }
+function pause(){save();lcd('Pause. Akku hält.');const c=card(`<p class="lbl">Gespeichert</p><h2>Bis gleich!</h2><p class="sub">Deine Antworten bleiben auf diesem Gerät gespeichert. Öffne den Link einfach nochmal, wenn du ein Foto hast. Dann geht es genau bei der Fotowand weiter.</p><p class="sub">Du kannst die Seite jetzt schließen.</p><div class="nav"><button class="btn" id="res">Doch jetzt weiter</button></div>`,1);c.querySelector('#res').onclick=()=>render(1);}
 function lcd(t){document.getElementById('msg').textContent=t}
 function val(q){if(q.t==='name')return a.name||'';const v=q.lab&&a[q.id]?q.lab[q.o.indexOf(a[q.id])]:a[q.id];if(q.t==='multi'){const l=(v||[]).slice();if(other[q.id])l.push(other[q.id]);return l.join(', ')}return v||''}
 
@@ -205,7 +206,7 @@ function render(dir){
     <input type="text" id="nn" maxlength="60" autocomplete="family-name" placeholder="Nachname" aria-label="Nachname" value="${esc(a.nn||'')}" style="margin-top:10px">
     <p class="sub" style="font-size:14px">Deine Angaben sehe nur ich. Ich nutze sie nur für die Party und lösche sie danach.</p>`;
   else if(q.t==='karte')body=`<input type="file" id="file" accept="image/*" style="position:absolute;left:-9999px">
-    <div class="share" style="margin-top:16px;justify-items:center"><label for="file" class="btn" id="pick" style="min-height:44px;padding:0 26px">${PHOTO?'Anderes Foto wählen':'Foto auswählen'}</label></div>
+    <div class="share" style="margin-top:16px;justify-items:center"><label for="file" class="btn" id="pick" style="min-height:44px;padding:0 26px">${PHOTO?'Anderes Foto wählen':'Foto auswählen'}</label></div><p class="err" id="perr" style="min-height:0;line-height:1.45;flex-shrink:0;text-align:center"></p>
     <p class="sub" style="margin-top:22px;font-style:normal;color:var(--ink)"><b>${esc(q.q2)}</b></p>
     <input type="text" id="in" maxlength="160" autocomplete="off" placeholder="${esc(q.ph)}" value="${esc(a[q.id]||'')}" style="margin-top:10px">
     <p class="sub">${esc(q.s2)}</p>
@@ -228,7 +229,7 @@ function render(dir){
     <div class="nav"><button class="back" id="bk" aria-label="Zurück">←</button>${auto?(a[q.id]?'<button class="btn" id="nx">Weiter</button>':''):q.t==='info'?'<button class="btn" id="nx">Mach ich!</button>':`<button class="btn" id="nx">${q.req||val(q)?'Weiter':'Überspringen'}</button>`}</div>`,dir);
   c.querySelector('#bk').onclick=()=>go(step-1,-1);
   const nx=c.querySelector('#nx');
-  const next=()=>{if(q.id==='mail'){const m=a.mail||'';if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)&&(m.replace(/\D/g,'').length<6||/[a-z]/i.test(m))){c.querySelector('#err').textContent='Bitte gib eine Mail-Adresse oder Handynummer an.';return}}if(q.t==='name'){const e=c.querySelector('#err');if(!a.vn){e.textContent='Ohne Vornamen kein Namensschild.';return}if(!a.nn){e.textContent='Bitte noch deinen Nachnamen.';return}save();go(step+1,1);return}if(q.t==='karte'&&!PHOTO&&!noPhoto){c.querySelector('#err').innerHTML='Bitte lade noch ein Foto hoch. Gerade keins zur Hand? Kein Problem: Deine Antworten bleiben auf diesem Gerät gespeichert. Öffne den Link einfach nochmal, wenn du eins hast. Dann geht es genau hier weiter. Abgeschickt wird erst mit Foto.';c.querySelector('#err').scrollIntoView({block:'center',behavior:'smooth'});return}if(q.id==='mail'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.mail||'')&&((a.mail||'').replace(/\D/g,'').length<6||/[a-z]/i.test(a.mail||''))){c.querySelector('#err').textContent='Bitte gib eine Mail-Adresse oder Handynummer ein.';return}if(q.req&&!val(q)){setTimeout(()=>c.querySelector('#err').scrollIntoView({block:'center',behavior:'smooth'}),0);c.querySelector('#err').textContent=q.id==='name'?'Ohne Namen kein Namensschild.':q.t==='text'?'Bitte kurz ausfüllen, das gehört zum Spiel.':'Bitte eine Antwort wählen.';return}save();go(step+1,1)};
+  const next=()=>{if(q.id==='mail'){const m=a.mail||'';if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)&&(m.replace(/\D/g,'').length<6||/[a-z]/i.test(m))){c.querySelector('#err').textContent='Bitte gib eine Mail-Adresse oder Handynummer an.';return}}if(q.t==='name'){const e=c.querySelector('#err');if(!a.vn){e.textContent='Ohne Vornamen kein Namensschild.';return}if(!a.nn){e.textContent='Bitte noch deinen Nachnamen.';return}save();go(step+1,1);return}if(q.t==='karte'&&!PHOTO&&!noPhoto){c.querySelector('#perr').innerHTML='Bitte lade noch ein Foto hoch. Gerade keins zur Hand? Kein Problem: Deine Antworten bleiben auf diesem Gerät gespeichert. Öffne den Link einfach nochmal, wenn du eins hast. Dann geht es genau hier weiter. Abgeschickt wird erst mit Foto.<div class="share" style="justify-items:center;margin-top:12px"><button type="button" class="btn ghost" id="later" style="min-height:44px;padding:0 22px">Später weitermachen</button></div>';c.querySelector('#later').onclick=pause;c.querySelector('#perr').scrollIntoView({block:'center',behavior:'smooth'});return}if(q.id==='mail'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.mail||'')&&((a.mail||'').replace(/\D/g,'').length<6||/[a-z]/i.test(a.mail||''))){c.querySelector('#err').textContent='Bitte gib eine Mail-Adresse oder Handynummer ein.';return}if(q.req&&!val(q)){setTimeout(()=>c.querySelector('#err').scrollIntoView({block:'center',behavior:'smooth'}),0);c.querySelector('#err').textContent=q.id==='name'?'Ohne Namen kein Namensschild.':q.t==='text'?'Bitte kurz ausfüllen, das gehört zum Spiel.':'Bitte eine Antwort wählen.';return}save();go(step+1,1)};
   if(nx)nx.onclick=next;
   const cp=c.querySelector('#cp');
   if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(PAGE);cp.textContent='Kopiert ✓'}catch(e){cp.textContent=PAGE.replace('https://','')}};
@@ -241,7 +242,7 @@ function render(dir){
     fontsReady().then(redraw);redraw();
     i.oninput=()=>{a[q.id]=i.value.trim();save();redraw()};
     i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();next()}};
-    fi.onchange=async()=>{const file=fi.files&&fi.files[0];if(!file)return;try{const img=await loadImg(file);PHOTO=scaled(img,1600);noPhoto=false;c.querySelector('#pick').textContent='Anderes Foto wählen';c.querySelector('#err').textContent='';redraw()}catch(e){c.querySelector('#err').textContent='Das Foto ließ sich nicht öffnen. Probier ein anderes (JPG oder PNG).'}};
+    fi.onchange=async()=>{const file=fi.files&&fi.files[0];if(!file)return;try{const img=await loadImg(file);PHOTO=scaled(img,1600);noPhoto=false;{const pe=c.querySelector('#perr');if(pe)pe.textContent='';}c.querySelector('#pick').textContent='Anderes Foto wählen';c.querySelector('#err').textContent='';redraw()}catch(e){c.querySelector('#err').textContent='Das Foto ließ sich nicht öffnen. Probier ein anderes (JPG oder PNG).'}};
   }else if(q.t==='text'){
     const i=c.querySelector('#in');
     i.oninput=()=>{a[q.id]=i.value.trim();if(nx&&!q.req)nx.textContent=a[q.id]?'Weiter':'Überspringen'};

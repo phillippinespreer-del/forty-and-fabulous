@@ -88,6 +88,47 @@ input[type=email]{width:100%;margin-top:10px;min-height:52px;padding:12px 14px;b
 const FORM='https://docs.google.com/forms/d/e/1FAIpQLSfba2G07qL4fAQwXOgAYRjda78QK_I53Q0s8h8_qqYOUF-GXQ/formResponse';
 const PAGE='https://phillippinespreer-del.github.io/midlife-gala/';
 const FALLBACK='https://forms.gle/QWSWnhTj7uQGnBvT7';
+const UPLOAD=''; // Google-Apps-Script-Web-App (Fotowand Gala)
+let PHOTO=null, noPhoto=false, cardData=null;
+const MM=1240/105;
+async function fontsReady(){try{await Promise.all(["400 40px 'Press Start 2P'","500 40px 'Playfair Display'","400 40px VT323","400 40px Limelight"].map(x=>document.fonts.load(x)));}catch(e){}}
+function cardText(t){t=(t||'').trim().replace(/^mit\s*40\s*bin\s*ich\s*(\.\.\.|…)?\s*/i,'');return t}
+function wrap(ctx,txt,maxW){const words=txt.split(/\s+/);const lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(ctx.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);return lines}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function drawCard(cv,img,text){
+  const W=1240,H=1748,m=v=>v*MM;cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  c.fillStyle='#110c08';c.fillRect(0,0,W,H);
+  const g=c.createRadialGradient(W/2,0,0,W/2,0,H*.62);g.addColorStop(0,'rgba(226,191,90,.18)');g.addColorStop(1,'rgba(226,191,90,0)');c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.strokeStyle='#e2bf5a';c.lineWidth=m(.5);c.strokeRect(m(4),m(4),W-m(8),H-m(8));
+  c.strokeStyle='rgba(226,191,90,.5)';c.lineWidth=m(.2);c.strokeRect(m(5.2),m(5.2),W-m(10.4),H-m(10.4));
+  c.textAlign='center';c.textBaseline='top';c.fillStyle='#e2bf5a';c.font=`${m(2.4)}px 'Press Start 2P'`;try{c.letterSpacing=m(.4)+'px'}catch(e){}
+  c.fillText('MIDLIFE CRISIS GALA',W/2,m(8));
+  c.textAlign='right';c.fillStyle='#cbbf9f';c.font=`${m(1.8)}px 'Press Start 2P'`;c.fillText('FOTO NR.',W-m(10),m(13));
+  try{c.letterSpacing='0px'}catch(e){}
+  // Polaroid
+  const pw=m(58),pad=m(2.5),iw=pw-2*pad,ih=iw*4/3,ph=ih+pad+m(9),px=m(22),py=m(28);
+  c.save();c.translate(px+pw/2,py+ph/2);c.rotate(-3*Math.PI/180);
+  c.shadowColor='rgba(0,0,0,.6)';c.shadowBlur=m(5);c.shadowOffsetY=m(2);c.fillStyle='#f4ead2';c.fillRect(-pw/2,-ph/2,pw,ph);c.shadowColor='transparent';
+  const ix=-pw/2+pad,iy=-ph/2+pad;
+  if(img){const r=Math.max(iw/img.width,ih/img.height),sw=iw/r,sh=ih/r;c.drawImage(img,(img.width-sw)/2,(img.height-sh)/3,sw,sh,ix,iy,iw,ih)}
+  else{c.fillStyle='#d9cdb0';c.fillRect(ix,iy,iw,ih);c.fillStyle='#8a6f2e';c.textAlign='center';c.font=`${m(2.2)}px 'Press Start 2P'`;c.fillText('DEIN FOTO',0,-m(6));c.fillText('MIT CA. 16',0,-m(1))}
+  c.restore();
+  // Sprechblase
+  const bx=m(10),bw=W-m(20),by=m(100),padx=m(4.5);
+  const t=cardText(text);const quote=t?'„… '+t+'“':'„… “';
+  let fs=3.8,lines,lh;
+  for(;fs>=2.4;fs-=.2){c.font=`500 ${m(fs)}px 'Playfair Display'`;lines=wrap(c,quote,bw-2*padx);lh=m(fs)*1.35;if(lines.length*lh<=m(30))break}
+  const bh=m(3.5)+m(1.9)+m(2.2)+lines.length*lh+m(3);
+  c.fillStyle='#e2bf5a';c.beginPath();c.moveTo(bx+m(28),by+m(.3));c.lineTo(bx+m(31),by-m(5));c.lineTo(bx+m(34),by+m(.3));c.fill();
+  rr(c,bx,by,bw,bh,m(6));c.fillStyle='#f4ead2';c.fill();c.lineWidth=m(.6);c.strokeStyle='#e2bf5a';c.stroke();
+  c.fillStyle='#f4ead2';c.beginPath();c.moveTo(bx+m(28.8),by+m(.4));c.lineTo(bx+m(31),by-m(3.6));c.lineTo(bx+m(33.2),by+m(.4));c.fill();
+  c.textAlign='left';c.fillStyle='#8a6a1a';c.font=`${m(1.9)}px 'Press Start 2P'`;c.fillText('MIT 40 BIN ICH …',bx+padx,by+m(3.5));
+  c.fillStyle='#1a120b';c.font=`500 ${m(fs)}px 'Playfair Display'`;lines.forEach((l,i)=>c.fillText(l,bx+padx,by+m(3.5)+m(1.9)+m(2.2)+i*lh));
+  c.textAlign='center';c.fillStyle='#cbbf9f';c.font=`${m(4)}px VT323`;c.fillText('Wer bin ich? Finde mich im Raum.',W/2,H-m(12));
+}
+function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u})}
+function scaled(img,max){const r=Math.min(1,max/Math.max(img.width,img.height));const cv=document.createElement('canvas');cv.width=Math.round(img.width*r);cv.height=Math.round(img.height*r);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);return cv}
+
 const YES='Ja! Ich hole schon mal das Glitzerzeug raus.', MAYBE='Vielleicht. Ich sage bis 10.01. endgültig Bescheid.', NO='Nein, leider nicht. (Ich verpasse was, ich weiß.)';
 const Q=[
  {id:'name',e:'1338172768',t:'text',req:true,lbl:'Zu dir',h:'Wie heißt du?',s:'Vorname reicht fürs Namensschild.',ph:'z. B. Kim',lcd:'Verbindung wird hergestellt …'},
@@ -95,8 +136,7 @@ const Q=[
  {id:'mit',req:true,e:'1847876771',t:'one',lbl:'Plus eins',h:'Kommst du allein oder seid ihr zu zweit?',s:'Partner/innen sind natürlich mit eingeladen. Bitte leite den Link weiter, falls deine andere Hälfte die Einladung nicht selbst bekommen hat.',o:['Allein','Mit Partner/in'],lab:['Allein','Zu zweit'],lcd:'Gästeliste wird erweitert'},
  {id:'beg',req:true,e:'893482799',t:'text',lbl:'Plus eins',h:'Wie heißt deine Begleitung?',s:'Vorname reicht. Sie oder er füllt trotzdem selbst aus.',ph:'z. B. Alex',show:a=>a.mit==='Mit Partner/in',lcd:'Herz-Emoji gesendet'},
  {id:'essen',req:true,e:'189399144',t:'multi',other:true,lbl:'Buffet-Radar',h:'Was isst du nicht?',s:'Mehrfachwahl. Mit 40 verträgt man ja nicht mehr alles.',o:['Nix, ich esse alles','Vegetarisch','Vegan','Glutenfrei','Laktosefrei'],lcd:'Buffet wird kalibriert'},
- {id:'crisis',req:true,e:'1983713763',t:'text',lbl:'Für die Fotowand',h:'Was dachte dein 16-jähriges Ich, wie du mit 40 bist?',s:'Das kommt in eine Sprechblase neben dein Teenie-Foto, ohne Namen. Bitte geheim halten!',ph:'Mit 40 bin ich …',lcd:'Zeitreise ins Jahr 16'},
- {id:'foto',t:'info',lbl:'Für die Fotowand',h:'Schick Philli ein Foto von dir mit ca. 16.',s:'Per WhatsApp oder Mail, bis 10. Januar. Am besten eins, auf dem man dich gut erkennt. Nur auf Papier? Abfotografieren reicht.',s2:'Auf der Party hängt dein Foto an der Wand, mit einer Sprechblase. Darin steht, was dein 16-jähriges Ich über dich mit 40 dachte. Wir spielen damit am Abend ein kleines Spiel.',lcd:'Fotoalbum wird geöffnet'},
+ {id:'crisis',req:true,e:'1983713763',t:'karte',lbl:'Für die Fotowand',h:'Deine Karte für die Fotowand',s:'Lade ein Foto von dir mit ca. 16 hoch, auf dem man dich gut erkennt. Nur auf Papier? Einfach abfotografieren.',q2:'Was dachte dein 16-jähriges Ich, wie du mit 40 bist?',s2:'Auf der Party hängt deine Karte an der Wand, ohne Namen. Wir spielen damit am Abend ein kleines Spiel.',ph:'Mit 40 bin ich …',lcd:'Zeitreise ins Jahr 16'},
  {id:'song',e:'245075411',t:'text',lbl:'Für den DJ',h:'Dein Abriss-Song?',s:'Bei welchem Lied gehst du garantiert ab? Titel und Interpret.',ph:'Titel – Interpret',lcd:'Bass wird hochgedreht'},
  {id:'schlaf',req:true,e:'1515849581',t:'one',lbl:'Sonntag, 21.02.',h:'Bist du beim Sonntagsfrühstück dabei?',s:'Philli und Philipp schlafen nach der Gala im Hotel Gastwerk, ca. 15 Minuten zu Fuß vom TBA. Vielleicht ist das auch was für dich? Am Sonntag frühstücken wir dort zusammen.',extra:'<div class="share"><a class="btn ghost" href="https://www.gastwerk.com/" target="_blank" rel="noopener">Zum Hotel Gastwerk</a></div>',after:'Du reist am Freitag an? Sag Bescheid, vielleicht sehen wir uns ja auch schon vorher!',o:['Ja','Vielleicht. Ich sag noch Bescheid','Nein'],lab:['Ja, ich frühstücke mit!','Vielleicht, ich sag noch Bescheid.','Nein, diesmal nicht.'],lcd:'Kaffee wird gekocht'},
  {id:'mail',req:true,e:'700431336',t:'text',inp:'email',lbl:'Letzte Frage',h:'Wie erreiche ich dich am besten?',s:'Mail-Adresse oder Handynummer (für WhatsApp). Nur falls sich etwas ändert.',ph:'Mail oder Handynummer',lcd:'Postfach wird gesucht'}
@@ -159,6 +199,12 @@ function render(dir){
   const q=f[step];lcd(q.lcd);
   let body='';
   if(q.t==='info'){const wm=encodeURIComponent('Hi Philli! Hier mein Foto mit ca. 16 für die Fotowand:');body=`<p class="sub">${esc(q.s2)}</p><div class="share"><a class="btn ghost" href="https://wa.me/491755678228?text=${wm}" target="_blank" rel="noopener">Foto per WhatsApp schicken</a><a class="btn ghost" href="mailto:phillippine.spreer@gmail.com?subject=${encodeURIComponent('Mein Foto mit 16 für die Fotowand')}">Foto per Mail schicken</a><p>Nummer: 0175 5678228 · Mail: phillippine.spreer@gmail.com</p></div>`}
+  else if(q.t==='karte')body=`<canvas id="cv" style="width:100%;max-width:340px;display:block;margin:18px auto 0;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.5)"></canvas>
+    <input type="file" id="file" accept="image/*" style="position:absolute;left:-9999px">
+    <div class="share" style="margin-top:14px"><label for="file" class="btn ghost" id="pick">${PHOTO?'Anderes Foto wählen':'Foto auswählen'}</label></div>
+    <p class="sub" style="margin-top:22px;font-style:normal;color:var(--ink)"><b>${esc(q.q2)}</b></p>
+    <input type="text" id="in" maxlength="160" autocomplete="off" placeholder="${esc(q.ph)}" value="${esc(a[q.id]||'')}" style="margin-top:10px">
+    <p class="sub">${esc(q.s2)}</p>`;
   else if(q.t==='text')body=`<label class="sr" for="in" style="position:absolute;left:-9999px">${esc(q.h)}</label><input type="text" id="in" maxlength="200" ${q.inp==='email'?'autocomplete="email"':`autocomplete="${q.id==='name'?'name':'off'}"`} placeholder="${esc(q.ph||'')}" value="${esc(a[q.id]||'')}">`;
   else{
     const sel=q.t==='multi'?(a[q.id]||[]):[a[q.id]];
@@ -176,15 +222,22 @@ function render(dir){
     <div class="nav"><button class="back" id="bk" aria-label="Zurück">←</button>${auto?(a[q.id]?'<button class="btn" id="nx">Weiter</button>':''):q.t==='info'?'<button class="btn" id="nx">Mach ich!</button>':`<button class="btn" id="nx">${q.req||val(q)?'Weiter':'Überspringen'}</button>`}</div>`,dir);
   c.querySelector('#bk').onclick=()=>go(step-1,-1);
   const nx=c.querySelector('#nx');
-  const next=()=>{if(q.id==='mail'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.mail||'')&&((a.mail||'').replace(/\D/g,'').length<6||/[a-z]/i.test(a.mail||''))){c.querySelector('#err').textContent='Bitte gib eine Mail-Adresse oder Handynummer ein.';return}if(q.req&&!val(q)){c.querySelector('#err').textContent=q.id==='name'?'Ohne Namen kein Namensschild.':q.t==='text'?'Bitte kurz ausfüllen, das gehört zum Spiel.':'Bitte eine Antwort wählen.';return}save();go(step+1,1)};
+  const next=()=>{if(q.t==='karte'&&!PHOTO&&!noPhoto){c.querySelector('#err').innerHTML='Bitte lade noch ein Foto hoch. <button type="button" id="skip" style="background:none;border:0;color:var(--gold);text-decoration:underline;font:inherit;padding:0;cursor:pointer">Gerade keins zur Hand? Ohne Foto weiter.</button>';c.querySelector('#skip').onclick=()=>{noPhoto=true;go(step+1,1)};return}if(q.id==='mail'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.mail||'')&&((a.mail||'').replace(/\D/g,'').length<6||/[a-z]/i.test(a.mail||''))){c.querySelector('#err').textContent='Bitte gib eine Mail-Adresse oder Handynummer ein.';return}if(q.req&&!val(q)){c.querySelector('#err').textContent=q.id==='name'?'Ohne Namen kein Namensschild.':q.t==='text'?'Bitte kurz ausfüllen, das gehört zum Spiel.':'Bitte eine Antwort wählen.';return}save();go(step+1,1)};
   if(nx)nx.onclick=next;
   const cp=c.querySelector('#cp');
   if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(PAGE);cp.textContent='Kopiert ✓'}catch(e){cp.textContent=PAGE.replace('https://','')}};
-  if(q.t==='text'){
+  if(q.t==='karte'){
+    const cv=c.querySelector('#cv'),i=c.querySelector('#in'),fi=c.querySelector('#file');
+    const redraw=()=>drawCard(cv,PHOTO,a[q.id]||'');
+    fontsReady().then(redraw);redraw();
+    i.oninput=()=>{a[q.id]=i.value.trim();save();redraw()};
+    i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();next()}};
+    fi.onchange=async()=>{const file=fi.files&&fi.files[0];if(!file)return;try{const img=await loadImg(file);PHOTO=scaled(img,1600);noPhoto=false;c.querySelector('#pick').textContent='Anderes Foto wählen';c.querySelector('#err').textContent='';redraw()}catch(e){c.querySelector('#err').textContent='Das Foto ließ sich nicht öffnen. Probier ein anderes (JPG oder PNG).'}};
+  }else if(q.t==='text'){
     const i=c.querySelector('#in');
     i.oninput=()=>{a[q.id]=i.value.trim();if(nx&&!q.req)nx.textContent=a[q.id]?'Weiter':'Überspringen'};
     i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();next()}};
-  }else if(q.t!=='info'){
+  }else if(q.t!=='info'&&q.t!=='karte'){
     c.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
       const o=q.o[+b.dataset.i];
       if(q.t==='one'){a[q.id]=o;c.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b));save();setTimeout(()=>go(step+1,1),260)}
@@ -207,6 +260,8 @@ function summary(dir){
     sb.disabled=true;sb.textContent='Sende …';
     try{
       await fetch(FORM,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:params().toString()});
+      if(a.zu===YES&&PHOTO){try{const cv=document.createElement('canvas');await fontsReady();drawCard(cv,PHOTO,a.crisis||'');cardData=cv.toDataURL('image/jpeg',.9);
+        if(UPLOAD){sb.textContent='Lade Karte hoch …';await fetch(UPLOAD,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({name:a.name||'',text:a.crisis||'',karte:cardData.split(',')[1],foto:PHOTO.toDataURL('image/jpeg',.88).split(',')[1]})})}}catch(e){}}
       sent=true;try{localStorage.removeItem('mcg-draft')}catch(e){}thanks();
     }catch(e){sb.disabled=false;sb.textContent='Nochmal senden';c.querySelector('.err').textContent='Kein Netz? Bitte nochmal tippen.'}
   };
@@ -218,7 +273,7 @@ function thanks(){
   const c=card(a.zu===MAYBE?`<p class="lbl">Standby</p><h2>Danke, ${first}!</h2><p class="sub">Öffne den Link einfach nochmal, sobald du es weißt. Spätestens bis 10. Januar.</p><p class="sub">Ich würde mich wirklich freuen! · Philli</p>`:a.zu===NO?`<p class="lbl">Gesendet</p><h2>Danke, ${first}!</h2><p class="sub">Wir trinken einen auf dich mit. Falls sich was ändert: einfach schreiben!</p>`
     :`<p class="lbl">Voll aufgeladen</p><p class="big">100 %<br>Vorfreude</p><h2 style="margin-top:14px">Danke, ${first}! Wir sehen uns!</h2><p class="sub">Du bist auf der Liste.</p>
       <p class="sub">Falls sich etwas ändert, melde ich mich bei dir.</p>
-      <p class="sub">Nicht vergessen: Dein Foto mit ca. 16 an Philli, bis 10. Januar. Sonst fehlst du an der Fotowand!</p><div class="share"><a class="btn ghost" href="https://wa.me/491755678228?text=${encodeURIComponent('Hi Philli! Hier mein Foto mit ca. 16 für die Fotowand:')}" target="_blank" rel="noopener">Foto per WhatsApp schicken</a><a class="btn ghost" href="mailto:phillippine.spreer@gmail.com?subject=${encodeURIComponent('Mein Foto mit 16 für die Fotowand')}">Foto per Mail schicken</a></div>`,1);
+      ${cardData?'<p class="sub">So hängt deine Karte an der Fotowand:</p><img src="'+cardData+'" alt="Deine Karte" style="width:100%;max-width:300px;display:block;margin:14px auto 0;border-radius:6px">':'<p class="sub">Dein Foto fehlt noch. Öffne den Link einfach nochmal, wenn du eins hast. Sonst fehlst du an der Fotowand!</p>'}`,1);
   battery();
 }
 

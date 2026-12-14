@@ -141,14 +141,14 @@ const Q=[
  {id:'crisis',req:true,e:'1983713763',t:'karte',lbl:'Für die Fotowand',h:'Deine Karte für die Fotowand',s:'Lade ein Foto von dir mit ca. 16 Jahren hoch, auf dem man dich gut erkennt.',q2:'Was dachte dein 16-jähriges Ich, wie du mit 40 bist?',s2:'Auf der Party hängt deine Karte an der Wand, ohne Namen. Wir spielen damit am Abend ein kleines Spiel.',ph:'Mit 40 bin ich …',lcd:'Zeitreise ins Jahr 16'},
  {id:'song',e:'245075411',t:'text',lbl:'Für den DJ',h:'Dein Abriss-Song?',s:'Bei welchem Lied gehst du garantiert ab? Titel und Interpret.',ph:'Titel – Interpret',lcd:'Bass wird hochgedreht'},
  {id:'schlaf',req:true,e:'1515849581',t:'one',lbl:'Sonntag, 21.02.',h:'Bist du beim Sonntagsfrühstück dabei?',sh:'Philipp und ich schlafen nach der Gala im <a href="https://www.gastwerk.com/" target="_blank" rel="noopener" style="color:var(--gold)">Hotel Gastwerk</a>, ca. 15 Min. zu Fuß vom TBA. Vielleicht ist das auch was für dich? Dann könnten wir am Sonntag noch zusammen frühstücken!',after:'Du reist am Freitag an? Sag Bescheid, vielleicht sehen wir uns ja auch schon vorher!',o:['Ja','Vielleicht. Ich sag noch Bescheid','Nein'],lab:['Ja, ich frühstücke mit!','Vielleicht, ich sag noch Bescheid.','Nein, diesmal nicht.'],lcd:'Kaffee wird gekocht'},
- {id:'mail',req:true,t:'text',lbl:'Letzte Frage',h:'Wie erreiche ich dich am besten?',s:'Mail-Adresse oder Handynummer (für WhatsApp). Nur falls sich etwas ändert. Sehe nur ich.',ph:'Mail oder Handynummer',lcd:'Kontakt wird gespeichert'},
+ {id:'mail',req:true,t:'text',lbl:'Letzte Frage',h:'Wie erreiche ich dich am besten?',get s(){return a.zu===MAYBE?'Mail-Adresse oder Handynummer (für WhatsApp). Dann kann ich dich vor dem 10. Januar kurz erinnern. Sehe nur ich.':'Mail-Adresse oder Handynummer (für WhatsApp). Nur falls sich etwas ändert. Sehe nur ich.'},ph:'Mail oder Handynummer',lcd:'Kontakt wird gespeichert'},
 ];
 const ONLY_NO=new Set(['name','zu']);
 let a={}, other={}, step=-1, sent=false;
 let resume=0;try{const d=JSON.parse(localStorage.getItem('mcg-draft')||'null');if(d){a=d.a||{};other=d.o||{};resume=d.s||0}}catch(e){}
 const save=()=>{try{localStorage.setItem('mcg-draft',JSON.stringify({a,o:other,s:Math.max(step,0)}))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const flow=()=>Q.filter(q=>(a.zu===NO||a.zu===MAYBE?ONLY_NO.has(q.id):true)&&(!q.show||q.show(a)));
+const flow=()=>Q.filter(q=>(a.zu===NO?ONLY_NO.has(q.id):a.zu===MAYBE?(ONLY_NO.has(q.id)||q.id==='mail'):true)&&(!q.show||q.show(a)));
 const stage=document.getElementById('stage');
 
 function battery(){
@@ -169,7 +169,7 @@ function params(){
     if(q.t==='multi'){(v||[]).forEach(x=>p.append('entry.'+q.e,x));if(other[q.id]){p.append('entry.'+q.e,'__other_option__');p.append('entry.'+q.e+'.other_option_response',other[q.id])}}
     else if(v&&q.e)p.append('entry.'+q.e,v);
   }
-  p.append('entry.700431336',a.zu===YES&&a.mail?a.mail:'–');
+  p.append('entry.700431336',(a.zu===YES||a.zu===MAYBE)&&a.mail?a.mail:'–');
   if(a.zu===NO||a.zu===MAYBE){
     // Formular verlangt diese Felder: Platzhalter, damit Absagen/Vielleicht nicht verloren gehen
     p.append('entry.1847876771','Allein');

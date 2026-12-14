@@ -161,7 +161,7 @@ function render(dir){
   if(step>=f.length){summary(dir);return}
   const q=f[step];lcd(q.lcd);
   let body='';
-  if(q.t==='info'){const wm=encodeURIComponent('Hi Philli! Hier mein Foto mit ca. 16 für die Fotowand:');body=`<p class="sub">${esc(q.s2)}</p><div class="share"><a class="btn ghost" href="https://wa.me/491755678228?text=${wm}" target="_blank" rel="noopener">Foto per WhatsApp schicken</a><p>Phillis Nummer: 0175 5678228</p></div>`}
+  if(q.t==='info'){const wm=encodeURIComponent('Hi Philli! Hier mein Foto mit ca. 16 für die Fotowand:');body=`<p class="sub">${esc(q.s2)}</p><div class="share"><a class="btn ghost" href="https://wa.me/491755678228?text=${wm}" target="_blank" rel="noopener">Foto per WhatsApp schicken</a><a class="btn ghost" href="mailto:phillippine.spreer@gmail.com?subject=${encodeURIComponent('Mein Foto mit 16 für die Fotowand')}">Foto per Mail schicken</a><p>Nummer: 0175 5678228 · Mail: phillippine.spreer@gmail.com</p></div>`}
   else if(q.t==='text')body=`<label class="sr" for="in" style="position:absolute;left:-9999px">${esc(q.h)}</label><input type="${q.inp||'text'}" id="in" maxlength="200" ${q.inp==='email'?'inputmode="email" autocomplete="email"':`autocomplete="${q.id==='name'?'name':'off'}"`} placeholder="${esc(q.ph||'')}" value="${esc(a[q.id]||'')}">`;
   else{
     const sel=q.t==='multi'?(a[q.id]||[]):[a[q.id]];
@@ -221,7 +221,7 @@ function thanks(){
   const c=card(a.zu===MAYBE?`<p class="lbl">Standby</p><h2>Danke, ${first}!</h2><p class="sub">Öffne den Link einfach nochmal, sobald du es weißt. Spätestens bis 10. Januar.</p><p class="sub">Ich würde mich wirklich freuen! · Philli</p>`:a.zu===NO?`<p class="lbl">Gesendet</p><h2>Danke, ${first}!</h2><p class="sub">Wir trinken einen auf dich mit. Falls sich was ändert: einfach schreiben!</p>`
     :`<p class="lbl">Voll aufgeladen</p><p class="big">100 %<br>Vorfreude</p><h2 style="margin-top:14px">Danke, ${first}! Wir sehen uns!</h2><p class="sub">Du bist auf der Liste.</p>
       <p class="sub">Alle Infos zum Ablauf kommen gesammelt per Mail kurz vor der Party.</p>
-      <p class="sub">Nicht vergessen: Dein Foto mit ca. 16 an Philli, bis 10. Januar. Sonst fehlst du an der Fotowand!</p><div class="share"><a class="btn ghost" href="https://wa.me/491755678228?text=${encodeURIComponent('Hi Philli! Hier mein Foto mit ca. 16 für die Fotowand:')}" target="_blank" rel="noopener">Foto per WhatsApp schicken</a></div>`,1);
+      <p class="sub">Nicht vergessen: Dein Foto mit ca. 16 an Philli, bis 10. Januar. Sonst fehlst du an der Fotowand!</p><div class="share"><a class="btn ghost" href="https://wa.me/491755678228?text=${encodeURIComponent('Hi Philli! Hier mein Foto mit ca. 16 für die Fotowand:')}" target="_blank" rel="noopener">Foto per WhatsApp schicken</a><a class="btn ghost" href="mailto:phillippine.spreer@gmail.com?subject=${encodeURIComponent('Mein Foto mit 16 für die Fotowand')}">Foto per Mail schicken</a></div>`,1);
   battery();
 }
 

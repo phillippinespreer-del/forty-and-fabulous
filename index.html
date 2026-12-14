@@ -103,12 +103,12 @@ function drawCard(cv,img,text){
   c.strokeStyle='rgba(226,191,90,.5)';c.lineWidth=m(.25);c.strokeRect(m(5.4),m(5.4),W-m(10.8),H-m(10.8));
   c.textBaseline='top';
   // Kopf: Titel links, Nummernfeld rechts
-  c.textAlign='left';c.fillStyle='#e2bf5a';c.font=`${m(7.2)}px Limelight`;c.fillText('Midlife Crisis',m(10),m(9.5));
-  c.font=`${m(3)}px 'Press Start 2P'`;try{c.letterSpacing=m(1.4)+'px'}catch(e){}c.fillText('GALA',m(10.4),m(18.5));try{c.letterSpacing='0px'}catch(e){}
+  c.textAlign='left';c.fillStyle='#e2bf5a';c.font=`${m(4.6)}px Limelight`;c.fillText('Midlife Crisis',m(10.3),m(8.6));
+  c.font=`${m(12.5)}px Limelight`;try{c.letterSpacing=m(1.6)+'px'}catch(e){}c.fillText('GALA',m(9.6),m(13));try{c.letterSpacing='0px'}catch(e){}
   c.strokeStyle='#e2bf5a';c.lineWidth=m(.4);rr(c,W-m(30),m(9),m(20),m(14),m(2));c.stroke();
   c.textAlign='center';c.fillStyle='#cbbf9f';c.font=`${m(1.9)}px 'Press Start 2P'`;c.fillText('FOTO NR.',W-m(20),m(10.6));
   // Polaroid
-  const pw=m(70),pad=m(3),iw=pw-2*pad,ih=iw*1.18,ph=ih+pad+m(10),px=(W-pw)/2,py=m(27);
+  const pw=m(68),pad=m(3),iw=pw-2*pad,ih=iw*1.16,ph=ih+pad+m(10),px=(W-pw)/2,py=m(29);
   c.save();c.translate(px+pw/2,py+ph/2);c.rotate(-2.5*Math.PI/180);
   c.shadowColor='rgba(0,0,0,.6)';c.shadowBlur=m(5);c.shadowOffsetY=m(2);c.fillStyle='#f4ead2';c.fillRect(-pw/2,-ph/2,pw,ph);c.shadowColor='transparent';
   const ix=-pw/2+pad,iy=-ph/2+pad;

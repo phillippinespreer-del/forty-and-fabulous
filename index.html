@@ -142,8 +142,8 @@ const Q=[
 ];
 const ONLY_NO=new Set(['name','zu']);
 let a={}, other={}, step=-1, sent=false;
-try{const d=JSON.parse(localStorage.getItem('mcg-draft')||'null');if(d){a=d.a||{};other=d.o||{}}}catch(e){}
-const save=()=>{try{localStorage.setItem('mcg-draft',JSON.stringify({a,o:other}))}catch(e){}};
+let resume=0;try{const d=JSON.parse(localStorage.getItem('mcg-draft')||'null');if(d){a=d.a||{};other=d.o||{};resume=d.s||0}}catch(e){}
+const save=()=>{try{localStorage.setItem('mcg-draft',JSON.stringify({a,o:other,s:Math.max(step,0)}))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const flow=()=>Q.filter(q=>(a.zu===NO||a.zu===MAYBE?ONLY_NO.has(q.id):true)&&(!q.show||q.show(a)));
 const stage=document.getElementById('stage');
@@ -182,7 +182,7 @@ function card(html,dir){
   battery();return c;
 }
 
-function go(n,dir){try{document.activeElement&&document.activeElement.blur()}catch(e){}step=n;render(dir||1)}
+function go(n,dir){try{document.activeElement&&document.activeElement.blur()}catch(e){}step=n;if(step>=0&&!sent)save();render(dir||1)}
 
 function render(dir){
   const f=flow();
@@ -192,7 +192,7 @@ function render(dir){
       <p class="sub">Deine Antworten helfen mir, die Party so vorzubereiten, dass alle den größtmöglichen Spaß haben.</p>
       <p class="sub">Bitte bis 10. Januar antworten. Auch absagen geht hier, falls du nicht kannst.</p>
       <div class="nav"><button class="btn" id="go">Nachricht öffnen</button></div>`,dir);
-    c.querySelector('#go').onclick=()=>go(0,1);return;
+    c.querySelector('#go').onclick=()=>go(Math.min(resume,flow().length-1),1);return;
   }
   if(step>=f.length){summary(dir);return}
   const q=f[step];lcd(q.lcd);
@@ -225,7 +225,7 @@ function render(dir){
     <div class="nav"><button class="back" id="bk" aria-label="Zurück">←</button>${auto?(a[q.id]?'<button class="btn" id="nx">Weiter</button>':''):q.t==='info'?'<button class="btn" id="nx">Mach ich!</button>':`<button class="btn" id="nx">${q.req||val(q)?'Weiter':'Überspringen'}</button>`}</div>`,dir);
   c.querySelector('#bk').onclick=()=>go(step-1,-1);
   const nx=c.querySelector('#nx');
-  const next=()=>{if(q.id==='mail'){const m=a.mail||'';if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)&&(m.replace(/\D/g,'').length<6||/[a-z]/i.test(m))){c.querySelector('#err').textContent='Bitte gib eine Mail-Adresse oder Handynummer an.';return}}if(q.t==='name'){const e=c.querySelector('#err');if(!a.vn){e.textContent='Ohne Vornamen kein Namensschild.';return}if(!a.nn){e.textContent='Bitte noch deinen Nachnamen.';return}save();go(step+1,1);return}if(q.t==='karte'&&!PHOTO&&!noPhoto){c.querySelector('#err').innerHTML='Bitte lade noch ein Foto hoch. <button type="button" id="skip" style="background:none;border:0;color:var(--gold);text-decoration:underline;font:inherit;padding:0;cursor:pointer">Gerade keins zur Hand? Ohne Foto weiter.</button>';c.querySelector('#skip').onclick=()=>{noPhoto=true;go(step+1,1)};c.querySelector('#err').scrollIntoView({block:'center',behavior:'smooth'});return}if(q.id==='mail'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.mail||'')&&((a.mail||'').replace(/\D/g,'').length<6||/[a-z]/i.test(a.mail||''))){c.querySelector('#err').textContent='Bitte gib eine Mail-Adresse oder Handynummer ein.';return}if(q.req&&!val(q)){setTimeout(()=>c.querySelector('#err').scrollIntoView({block:'center',behavior:'smooth'}),0);c.querySelector('#err').textContent=q.id==='name'?'Ohne Namen kein Namensschild.':q.t==='text'?'Bitte kurz ausfüllen, das gehört zum Spiel.':'Bitte eine Antwort wählen.';return}save();go(step+1,1)};
+  const next=()=>{if(q.id==='mail'){const m=a.mail||'';if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)&&(m.replace(/\D/g,'').length<6||/[a-z]/i.test(m))){c.querySelector('#err').textContent='Bitte gib eine Mail-Adresse oder Handynummer an.';return}}if(q.t==='name'){const e=c.querySelector('#err');if(!a.vn){e.textContent='Ohne Vornamen kein Namensschild.';return}if(!a.nn){e.textContent='Bitte noch deinen Nachnamen.';return}save();go(step+1,1);return}if(q.t==='karte'&&!PHOTO&&!noPhoto){c.querySelector('#err').innerHTML='Bitte lade noch ein Foto hoch. Gerade keins zur Hand? Kein Problem: Deine Antworten bleiben auf diesem Gerät gespeichert. Öffne den Link einfach nochmal, wenn du eins hast. Dann geht es genau hier weiter. Abgeschickt wird erst mit Foto.';c.querySelector('#err').scrollIntoView({block:'center',behavior:'smooth'});return}if(q.id==='mail'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.mail||'')&&((a.mail||'').replace(/\D/g,'').length<6||/[a-z]/i.test(a.mail||''))){c.querySelector('#err').textContent='Bitte gib eine Mail-Adresse oder Handynummer ein.';return}if(q.req&&!val(q)){setTimeout(()=>c.querySelector('#err').scrollIntoView({block:'center',behavior:'smooth'}),0);c.querySelector('#err').textContent=q.id==='name'?'Ohne Namen kein Namensschild.':q.t==='text'?'Bitte kurz ausfüllen, das gehört zum Spiel.':'Bitte eine Antwort wählen.';return}save();go(step+1,1)};
   if(nx)nx.onclick=next;
   const cp=c.querySelector('#cp');
   if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(PAGE);cp.textContent='Kopiert ✓'}catch(e){cp.textContent=PAGE.replace('https://','')}};

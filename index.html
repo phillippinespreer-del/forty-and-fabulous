@@ -131,7 +131,7 @@ function scaled(img,max){const r=Math.min(1,max/Math.max(img.width,img.height));
 
 const YES='Ja! Ich hole schon mal das Glitzerzeug raus.', MAYBE='Vielleicht. Ich sage bis 10.01. endgültig Bescheid.', NO='Nein, leider nicht. (Ich verpasse was, ich weiß.)';
 const Q=[
- {id:'name',e:'1338172768',t:'text',req:true,lbl:'Zu dir',h:'Wie heißt du?',s:'Vorname reicht fürs Namensschild.',ph:'z. B. Kim',lcd:'Verbindung wird hergestellt …'},
+ {id:'name',e:'1338172768',t:'name',req:true,lbl:'Zu dir',h:'Wer bist du?',s:'Aufs Namensschild kommt nur dein Vorname. Nachname und Kontakt sind nur für mich.',lcd:'Verbindung wird hergestellt …'},
  {id:'zu',e:'1605151457',t:'one',req:true,lbl:'Die große Frage',h:'Kommst du zur Gala?',s:'Besser is’ das.',o:[YES,MAYBE,NO],lcd:'Herzklopfen …'},
  {id:'mit',req:true,e:'1847876771',t:'one',lbl:'Plus eins',h:'Kommst du allein oder seid ihr zu zweit?',s:'Partner/innen sind natürlich mit eingeladen. Bitte leite den Link weiter, falls deine andere Hälfte die Einladung nicht selbst bekommen hat.',o:['Allein','Mit Partner/in'],lab:['Allein','Zu zweit'],lcd:'Gästeliste wird erweitert'},
  {id:'beg',req:true,e:'893482799',t:'text',lbl:'Plus eins',h:'Wie heißt deine Begleitung?',s:'Vorname reicht. Sie oder er füllt trotzdem selbst aus.',ph:'z. B. Alex',show:a=>a.mit==='Mit Partner/in',lcd:'Herz-Emoji gesendet'},
@@ -139,7 +139,6 @@ const Q=[
  {id:'crisis',req:true,e:'1983713763',t:'karte',lbl:'Für die Fotowand',h:'Deine Karte für die Fotowand',s:'Lade ein Foto von dir mit ca. 16 hoch, auf dem man dich gut erkennt. Nur auf Papier? Einfach abfotografieren.',q2:'Was dachte dein 16-jähriges Ich, wie du mit 40 bist?',s2:'Auf der Party hängt deine Karte an der Wand, ohne Namen. Wir spielen damit am Abend ein kleines Spiel.',ph:'Mit 40 bin ich …',lcd:'Zeitreise ins Jahr 16'},
  {id:'song',e:'245075411',t:'text',lbl:'Für den DJ',h:'Dein Abriss-Song?',s:'Bei welchem Lied gehst du garantiert ab? Titel und Interpret.',ph:'Titel – Interpret',lcd:'Bass wird hochgedreht'},
  {id:'schlaf',req:true,e:'1515849581',t:'one',lbl:'Sonntag, 21.02.',h:'Bist du beim Sonntagsfrühstück dabei?',s:'Philli und Philipp schlafen nach der Gala im Hotel Gastwerk, ca. 15 Minuten zu Fuß vom TBA. Vielleicht ist das auch was für dich? Am Sonntag frühstücken wir dort zusammen.',extra:'<div class="share"><a class="btn ghost" href="https://www.gastwerk.com/" target="_blank" rel="noopener">Zum Hotel Gastwerk</a></div>',after:'Du reist am Freitag an? Sag Bescheid, vielleicht sehen wir uns ja auch schon vorher!',o:['Ja','Vielleicht. Ich sag noch Bescheid','Nein'],lab:['Ja, ich frühstücke mit!','Vielleicht, ich sag noch Bescheid.','Nein, diesmal nicht.'],lcd:'Kaffee wird gekocht'},
- {id:'mail',req:true,e:'700431336',t:'text',inp:'email',lbl:'Letzte Frage',h:'Wie erreiche ich dich am besten?',s:'Mail-Adresse oder Handynummer (für WhatsApp). Nur falls sich etwas ändert.',ph:'Mail oder Handynummer',lcd:'Postfach wird gesucht'}
 ];
 const ONLY_NO=new Set(['name','zu']);
 let a={}, other={}, step=-1, sent=false;
@@ -157,7 +156,7 @@ function battery(){
   document.getElementById('fill').style.width=p+'%';
 }
 function lcd(t){document.getElementById('msg').textContent=t}
-function val(q){const v=q.lab&&a[q.id]?q.lab[q.o.indexOf(a[q.id])]:a[q.id];if(q.t==='multi'){const l=(v||[]).slice();if(other[q.id])l.push(other[q.id]);return l.join(', ')}return v||''}
+function val(q){if(q.t==='name')return [a.name,a.mail].filter(Boolean).join(' · ');const v=q.lab&&a[q.id]?q.lab[q.o.indexOf(a[q.id])]:a[q.id];if(q.t==='multi'){const l=(v||[]).slice();if(other[q.id])l.push(other[q.id]);return l.join(', ')}return v||''}
 
 function params(){
   const p=new URLSearchParams();
@@ -166,11 +165,11 @@ function params(){
     if(q.t==='multi'){(v||[]).forEach(x=>p.append('entry.'+q.e,x));if(other[q.id]){p.append('entry.'+q.e,'__other_option__');p.append('entry.'+q.e+'.other_option_response',other[q.id])}}
     else if(v&&q.e)p.append('entry.'+q.e,v);
   }
+  if(a.mail)p.append('entry.700431336',a.mail);
   if(a.zu===NO||a.zu===MAYBE){
     // Formular verlangt diese Felder: Platzhalter, damit Absagen/Vielleicht nicht verloren gehen
     p.append('entry.1847876771','Allein');
     p.append('entry.1983713763','–');
-    p.append('entry.700431336','–');
   }
   return p;
 }
@@ -199,6 +198,11 @@ function render(dir){
   const q=f[step];lcd(q.lcd);
   let body='';
   if(q.t==='info'){const wm=encodeURIComponent('Hi Philli! Hier mein Foto mit ca. 16 für die Fotowand:');body=`<p class="sub">${esc(q.s2)}</p><div class="share"><a class="btn ghost" href="https://wa.me/491755678228?text=${wm}" target="_blank" rel="noopener">Foto per WhatsApp schicken</a><a class="btn ghost" href="mailto:phillippine.spreer@gmail.com?subject=${encodeURIComponent('Mein Foto mit 16 für die Fotowand')}">Foto per Mail schicken</a><p>Nummer: 0175 5678228 · Mail: phillippine.spreer@gmail.com</p></div>`}
+  else if(q.t==='name')body=`<input type="text" id="vn" maxlength="60" autocomplete="given-name" placeholder="Vorname" aria-label="Vorname" value="${esc(a.vn||'')}">
+    <input type="text" id="nn" maxlength="60" autocomplete="family-name" placeholder="Nachname" aria-label="Nachname" value="${esc(a.nn||'')}" style="margin-top:10px">
+    <p class="sub" style="margin-top:18px;font-style:normal;color:var(--ink)"><b>Wie erreiche ich dich am besten?</b></p>
+    <input type="text" id="kt" maxlength="120" autocomplete="email" placeholder="Mail oder Handynummer (WhatsApp)" aria-label="Mail oder Handynummer" value="${esc(a.mail||'')}" style="margin-top:10px">
+    <p class="sub" style="font-size:14px">Deine Angaben sieht nur Philli. Sie werden nur für die Party genutzt und danach gelöscht.</p>`;
   else if(q.t==='karte')body=`<canvas id="cv" style="width:100%;max-width:340px;display:block;margin:18px auto 0;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.5)"></canvas>
     <input type="file" id="file" accept="image/*" style="position:absolute;left:-9999px">
     <div class="share" style="margin-top:14px"><label for="file" class="btn ghost" id="pick">${PHOTO?'Anderes Foto wählen':'Foto auswählen'}</label></div>
@@ -222,11 +226,14 @@ function render(dir){
     <div class="nav"><button class="back" id="bk" aria-label="Zurück">←</button>${auto?(a[q.id]?'<button class="btn" id="nx">Weiter</button>':''):q.t==='info'?'<button class="btn" id="nx">Mach ich!</button>':`<button class="btn" id="nx">${q.req||val(q)?'Weiter':'Überspringen'}</button>`}</div>`,dir);
   c.querySelector('#bk').onclick=()=>go(step-1,-1);
   const nx=c.querySelector('#nx');
-  const next=()=>{if(q.t==='karte'&&!PHOTO&&!noPhoto){c.querySelector('#err').innerHTML='Bitte lade noch ein Foto hoch. <button type="button" id="skip" style="background:none;border:0;color:var(--gold);text-decoration:underline;font:inherit;padding:0;cursor:pointer">Gerade keins zur Hand? Ohne Foto weiter.</button>';c.querySelector('#skip').onclick=()=>{noPhoto=true;go(step+1,1)};return}if(q.id==='mail'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.mail||'')&&((a.mail||'').replace(/\D/g,'').length<6||/[a-z]/i.test(a.mail||''))){c.querySelector('#err').textContent='Bitte gib eine Mail-Adresse oder Handynummer ein.';return}if(q.req&&!val(q)){c.querySelector('#err').textContent=q.id==='name'?'Ohne Namen kein Namensschild.':q.t==='text'?'Bitte kurz ausfüllen, das gehört zum Spiel.':'Bitte eine Antwort wählen.';return}save();go(step+1,1)};
+  const next=()=>{if(q.t==='name'){const e=c.querySelector('#err');if(!a.vn){e.textContent='Ohne Vornamen kein Namensschild.';return}if(!a.nn){e.textContent='Bitte noch deinen Nachnamen.';return}const m=a.mail||'';if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)&&(m.replace(/\D/g,'').length<6||/[a-z]/i.test(m))){e.textContent='Bitte gib eine Mail-Adresse oder Handynummer an.';return}save();go(step+1,1);return}if(q.t==='karte'&&!PHOTO&&!noPhoto){c.querySelector('#err').innerHTML='Bitte lade noch ein Foto hoch. <button type="button" id="skip" style="background:none;border:0;color:var(--gold);text-decoration:underline;font:inherit;padding:0;cursor:pointer">Gerade keins zur Hand? Ohne Foto weiter.</button>';c.querySelector('#skip').onclick=()=>{noPhoto=true;go(step+1,1)};return}if(q.id==='mail'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.mail||'')&&((a.mail||'').replace(/\D/g,'').length<6||/[a-z]/i.test(a.mail||''))){c.querySelector('#err').textContent='Bitte gib eine Mail-Adresse oder Handynummer ein.';return}if(q.req&&!val(q)){c.querySelector('#err').textContent=q.id==='name'?'Ohne Namen kein Namensschild.':q.t==='text'?'Bitte kurz ausfüllen, das gehört zum Spiel.':'Bitte eine Antwort wählen.';return}save();go(step+1,1)};
   if(nx)nx.onclick=next;
   const cp=c.querySelector('#cp');
   if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(PAGE);cp.textContent='Kopiert ✓'}catch(e){cp.textContent=PAGE.replace('https://','')}};
-  if(q.t==='karte'){
+  if(q.t==='name'){
+    const upd=()=>{a.vn=c.querySelector('#vn').value.trim();a.nn=c.querySelector('#nn').value.trim();a.mail=c.querySelector('#kt').value.trim();a.name=[a.vn,a.nn].filter(Boolean).join(' ');save()};
+    ['vn','nn','kt'].forEach((id,k,arr)=>{const el=c.querySelector('#'+id);el.oninput=upd;el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(k<2)c.querySelector('#'+arr[k+1]).focus();else next()}}});
+  }else if(q.t==='karte'){
     const cv=c.querySelector('#cv'),i=c.querySelector('#in'),fi=c.querySelector('#file');
     const redraw=()=>drawCard(cv,PHOTO,a[q.id]||'');
     fontsReady().then(redraw);redraw();

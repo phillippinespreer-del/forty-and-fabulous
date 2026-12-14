@@ -99,7 +99,7 @@ const Q=[
  {id:'foto',t:'info',lbl:'Für die Fotowand',h:'Schick Philli ein Foto von dir mit ca. 16.',s:'Per WhatsApp oder Mail, bis 10. Januar. Am besten eins, auf dem man dich gut erkennt. Nur auf Papier? Abfotografieren reicht.',s2:'Auf der Party hängt dein Foto an der Wand, mit einer Sprechblase. Darin steht, was dein 16-jähriges Ich über dich mit 40 dachte. Wir spielen damit am Abend ein kleines Spiel.',lcd:'Fotoalbum wird geöffnet'},
  {id:'song',e:'245075411',t:'text',lbl:'Für den DJ',h:'Dein Abriss-Song?',s:'Bei welchem Lied gehst du garantiert ab? Titel und Interpret.',ph:'Titel – Interpret',lcd:'Bass wird hochgedreht'},
  {id:'schlaf',req:true,e:'1515849581',t:'one',lbl:'Sonntag, 21.02.',h:'Bist du beim Sonntagsfrühstück dabei?',s:'Philli und Philipp schlafen nach der Gala im Hotel Gastwerk, ca. 15 Minuten zu Fuß vom TBA. Vielleicht ist das auch was für dich? Am Sonntag frühstücken wir dort zusammen.',extra:'<div class="share"><a class="btn ghost" href="https://www.gastwerk.com/" target="_blank" rel="noopener">Zum Hotel Gastwerk</a></div>',after:'Du reist am Freitag an? Sag Bescheid, vielleicht sehen wir uns ja auch schon vorher!',o:['Ja','Vielleicht. Ich sag noch Bescheid','Nein'],lab:['Ja, ich frühstücke mit!','Vielleicht, ich sag noch Bescheid.','Nein, diesmal nicht.'],lcd:'Kaffee wird gekocht'},
- {id:'mail',req:true,e:'700431336',t:'text',inp:'email',lbl:'Letzte Frage',h:'Deine Mail-Adresse?',s:'Darüber schicke ich dir vor der Party alle Infos zu Ablauf, Essen und Hotel.',ph:'name@beispiel.de',lcd:'Postfach wird gesucht'}
+ {id:'mail',req:true,e:'700431336',t:'text',inp:'email',lbl:'Letzte Frage',h:'Wie erreiche ich dich am besten?',s:'Mail-Adresse oder Handynummer (für WhatsApp). Nur falls sich etwas ändert.',ph:'Mail oder Handynummer',lcd:'Postfach wird gesucht'}
 ];
 const ONLY_NO=new Set(['name','zu']);
 let a={}, other={}, step=-1, sent=false;
@@ -159,7 +159,7 @@ function render(dir){
   const q=f[step];lcd(q.lcd);
   let body='';
   if(q.t==='info'){const wm=encodeURIComponent('Hi Philli! Hier mein Foto mit ca. 16 für die Fotowand:');body=`<p class="sub">${esc(q.s2)}</p><div class="share"><a class="btn ghost" href="https://wa.me/491755678228?text=${wm}" target="_blank" rel="noopener">Foto per WhatsApp schicken</a><a class="btn ghost" href="mailto:phillippine.spreer@gmail.com?subject=${encodeURIComponent('Mein Foto mit 16 für die Fotowand')}">Foto per Mail schicken</a><p>Nummer: 0175 5678228 · Mail: phillippine.spreer@gmail.com</p></div>`}
-  else if(q.t==='text')body=`<label class="sr" for="in" style="position:absolute;left:-9999px">${esc(q.h)}</label><input type="${q.inp||'text'}" id="in" maxlength="200" ${q.inp==='email'?'inputmode="email" autocomplete="email"':`autocomplete="${q.id==='name'?'name':'off'}"`} placeholder="${esc(q.ph||'')}" value="${esc(a[q.id]||'')}">`;
+  else if(q.t==='text')body=`<label class="sr" for="in" style="position:absolute;left:-9999px">${esc(q.h)}</label><input type="text" id="in" maxlength="200" ${q.inp==='email'?'autocomplete="email"':`autocomplete="${q.id==='name'?'name':'off'}"`} placeholder="${esc(q.ph||'')}" value="${esc(a[q.id]||'')}">`;
   else{
     const sel=q.t==='multi'?(a[q.id]||[]):[a[q.id]];
     body='<div class="opts">'+q.o.map((o,i)=>`<button type="button" class="opt" data-i="${i}" aria-pressed="${sel.includes(o)}"><span class="k">${q.t==='multi'?(sel.includes(o)?'✓':''):i+1}</span><span>${esc(q.lab?q.lab[i]:o)}</span></button>`).join('')+'</div>';
@@ -176,7 +176,7 @@ function render(dir){
     <div class="nav"><button class="back" id="bk" aria-label="Zurück">←</button>${auto?(a[q.id]?'<button class="btn" id="nx">Weiter</button>':''):q.t==='info'?'<button class="btn" id="nx">Mach ich!</button>':`<button class="btn" id="nx">${q.req||val(q)?'Weiter':'Überspringen'}</button>`}</div>`,dir);
   c.querySelector('#bk').onclick=()=>go(step-1,-1);
   const nx=c.querySelector('#nx');
-  const next=()=>{if(q.id==='mail'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.mail||'')){c.querySelector('#err').textContent='Bitte gib eine gültige Mail-Adresse ein.';return}if(q.req&&!val(q)){c.querySelector('#err').textContent=q.id==='name'?'Ohne Namen kein Namensschild.':q.t==='text'?'Bitte kurz ausfüllen, das gehört zum Spiel.':'Bitte eine Antwort wählen.';return}save();go(step+1,1)};
+  const next=()=>{if(q.id==='mail'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.mail||'')&&((a.mail||'').replace(/\D/g,'').length<6||/[a-z]/i.test(a.mail||''))){c.querySelector('#err').textContent='Bitte gib eine Mail-Adresse oder Handynummer ein.';return}if(q.req&&!val(q)){c.querySelector('#err').textContent=q.id==='name'?'Ohne Namen kein Namensschild.':q.t==='text'?'Bitte kurz ausfüllen, das gehört zum Spiel.':'Bitte eine Antwort wählen.';return}save();go(step+1,1)};
   if(nx)nx.onclick=next;
   const cp=c.querySelector('#cp');
   if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(PAGE);cp.textContent='Kopiert ✓'}catch(e){cp.textContent=PAGE.replace('https://','')}};
@@ -217,7 +217,7 @@ function thanks(){
   const first=esc((a.name||'').split(' ')[0]);
   const c=card(a.zu===MAYBE?`<p class="lbl">Standby</p><h2>Danke, ${first}!</h2><p class="sub">Öffne den Link einfach nochmal, sobald du es weißt. Spätestens bis 10. Januar.</p><p class="sub">Ich würde mich wirklich freuen! · Philli</p>`:a.zu===NO?`<p class="lbl">Gesendet</p><h2>Danke, ${first}!</h2><p class="sub">Wir trinken einen auf dich mit. Falls sich was ändert: einfach schreiben!</p>`
     :`<p class="lbl">Voll aufgeladen</p><p class="big">100 %<br>Vorfreude</p><h2 style="margin-top:14px">Danke, ${first}! Wir sehen uns!</h2><p class="sub">Du bist auf der Liste.</p>
-      <p class="sub">Alle Infos zum Ablauf kommen gesammelt per Mail kurz vor der Party.</p>
+      <p class="sub">Falls sich etwas ändert, melde ich mich bei dir.</p>
       <p class="sub">Nicht vergessen: Dein Foto mit ca. 16 an Philli, bis 10. Januar. Sonst fehlst du an der Fotowand!</p><div class="share"><a class="btn ghost" href="https://wa.me/491755678228?text=${encodeURIComponent('Hi Philli! Hier mein Foto mit ca. 16 für die Fotowand:')}" target="_blank" rel="noopener">Foto per WhatsApp schicken</a><a class="btn ghost" href="mailto:phillippine.spreer@gmail.com?subject=${encodeURIComponent('Mein Foto mit 16 für die Fotowand')}">Foto per Mail schicken</a></div>`,1);
   battery();
 }

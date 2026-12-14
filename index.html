@@ -138,7 +138,7 @@ const Q=[
  {id:'crisis',req:true,e:'1983713763',t:'karte',lbl:'Für die Fotowand',h:'Deine Karte für die Fotowand',s:'Lade ein Foto von dir mit ca. 16 hoch, auf dem man dich gut erkennt. Nur auf Papier? Einfach abfotografieren.',q2:'Was dachte dein 16-jähriges Ich, wie du mit 40 bist?',s2:'Auf der Party hängt deine Karte an der Wand, ohne Namen. Wir spielen damit am Abend ein kleines Spiel.',ph:'Mit 40 bin ich …',lcd:'Zeitreise ins Jahr 16'},
  {id:'song',e:'245075411',t:'text',lbl:'Für den DJ',h:'Dein Abriss-Song?',s:'Bei welchem Lied gehst du garantiert ab? Titel und Interpret.',ph:'Titel – Interpret',lcd:'Bass wird hochgedreht'},
  {id:'schlaf',req:true,e:'1515849581',t:'one',lbl:'Sonntag, 21.02.',h:'Bist du beim Sonntagsfrühstück dabei?',sh:'Philipp und ich schlafen nach der Gala im <a href="https://www.gastwerk.com/" target="_blank" rel="noopener" style="color:var(--gold)">Hotel Gastwerk</a>, ca. 15 Min. zu Fuß vom TBA. Vielleicht ist das auch was für dich? Dann könnten wir am Sonntag noch zusammen frühstücken!',after:'Du reist am Freitag an? Sag Bescheid, vielleicht sehen wir uns ja auch schon vorher!',o:['Ja','Vielleicht. Ich sag noch Bescheid','Nein'],lab:['Ja, ich frühstücke mit!','Vielleicht, ich sag noch Bescheid.','Nein, diesmal nicht.'],lcd:'Kaffee wird gekocht'},
- {id:'mail',req:true,t:'text',lbl:'Letzte Frage',h:'Wie erreiche ich dich am besten?',s:'Mail-Adresse oder Handynummer (für WhatsApp). Nur falls sich etwas ändert. Sieht nur Philli.',ph:'Mail oder Handynummer',lcd:'Kontakt wird gespeichert'},
+ {id:'mail',req:true,t:'text',lbl:'Letzte Frage',h:'Wie erreiche ich dich am besten?',s:'Mail-Adresse oder Handynummer (für WhatsApp). Nur falls sich etwas ändert. Sehe nur ich.',ph:'Mail oder Handynummer',lcd:'Kontakt wird gespeichert'},
 ];
 const ONLY_NO=new Set(['name','zu']);
 let a={}, other={}, step=-1, sent=false;
@@ -200,7 +200,7 @@ function render(dir){
   if(q.t==='info'){const wm=encodeURIComponent('Hi Philli! Hier mein Foto mit ca. 16 für die Fotowand:');body=`<p class="sub">${esc(q.s2)}</p><div class="share"><a class="btn ghost" href="https://wa.me/491755678228?text=${wm}" target="_blank" rel="noopener">Foto per WhatsApp schicken</a><a class="btn ghost" href="mailto:phillippine.spreer@gmail.com?subject=${encodeURIComponent('Mein Foto mit 16 für die Fotowand')}">Foto per Mail schicken</a><p>Nummer: 0175 5678228 · Mail: phillippine.spreer@gmail.com</p></div>`}
   else if(q.t==='name')body=`<input type="text" id="vn" maxlength="60" autocomplete="given-name" placeholder="Vorname" aria-label="Vorname" value="${esc(a.vn||'')}">
     <input type="text" id="nn" maxlength="60" autocomplete="family-name" placeholder="Nachname" aria-label="Nachname" value="${esc(a.nn||'')}" style="margin-top:10px">
-    <p class="sub" style="font-size:14px">Deine Angaben sieht nur Philli. Sie werden nur für die Party genutzt und danach gelöscht.</p>`;
+    <p class="sub" style="font-size:14px">Deine Angaben sehe nur ich. Ich nutze sie nur für die Party und lösche sie danach.</p>`;
   else if(q.t==='karte')body=`<canvas id="cv" style="width:100%;max-width:340px;display:block;margin:18px auto 0;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.5)"></canvas>
     <input type="file" id="file" accept="image/*" style="position:absolute;left:-9999px">
     <div class="share" style="margin-top:14px"><label for="file" class="btn ghost" id="pick">${PHOTO?'Anderes Foto wählen':'Foto auswählen'}</label></div>

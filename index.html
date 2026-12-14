@@ -135,13 +135,13 @@ function scaled(img,max){const r=Math.min(1,max/Math.max(img.width,img.height));
 const YES='Ja! Ich hole schon mal das Glitzerzeug raus.', MAYBE='Vielleicht. Ich sage bis 10.01. endgültig Bescheid.', NO='Nein, leider nicht. (Ich verpasse was, ich weiß.)';
 const Q=[
  {id:'name',e:'1338172768',t:'name',req:true,lbl:'Zu dir',h:'Wer bist du?',s:'Aufs Namensschild kommt nur dein Vorname. Der Nachname ist nur für mich.',lcd:'Verbindung wird hergestellt …'},
- {id:'zu',e:'1605151457',t:'one',req:true,lbl:'Die große Frage',h:'Kommst du zur Gala?',s:'Besser is’ das.',o:[YES,MAYBE,NO],lcd:'Herzklopfen …'},
+ {id:'zu',e:'1605151457',t:'one',req:true,lbl:'Die große Frage',h:'Kommst du zur Gala?',s:'Besser is’ das.',o:[YES,MAYBE,NO],lab:[YES,'Vielleicht. Ich sage bis 03.01. endgültig Bescheid.',NO],lcd:'Herzklopfen …'},
  {id:'mit',req:true,e:'1847876771',t:'one',lbl:'Plus eins',h:'Kommst du allein oder seid ihr zu zweit?',s:'Partner/innen sind natürlich mit eingeladen. Bitte leite den Link weiter, falls deine andere Hälfte die Einladung nicht selbst bekommen hat.',o:['Allein','Mit Partner/in'],lab:['Allein','Zu zweit'],lcd:'Gästeliste wird erweitert'},
  {id:'beg',req:true,e:'893482799',t:'text',lbl:'Plus eins',h:'Wie heißt deine Begleitung?',s:'Das hilft mir bei der Zuordnung. Sie oder er füllt trotzdem selbst aus.',ph:'z. B. Alex',show:a=>a.mit==='Mit Partner/in',lcd:'Herz-Emoji gesendet'},
  {id:'crisis',req:true,e:'1983713763',t:'karte',lbl:'Für die Fotowand',h:'Deine Karte für die Fotowand',s:'Lade ein Foto von dir mit ca. 16 Jahren hoch, auf dem man dich gut erkennt.',q2:'Was dachte dein 16-jähriges Ich, wie du mit 40 bist?',s2:'Auf der Party hängt deine Karte an der Wand, ohne Namen. Wir spielen damit am Abend ein kleines Spiel.',ph:'Mit 40 bin ich …',lcd:'Zeitreise ins Jahr 16'},
  {id:'song',e:'245075411',t:'text',lbl:'Für den DJ',h:'Dein Abriss-Song?',s:'Bei welchem Lied gehst du garantiert ab? Titel und Interpret.',ph:'Titel – Interpret',lcd:'Bass wird hochgedreht'},
  {id:'schlaf',req:true,e:'1515849581',t:'one',lbl:'Sonntag, 21.02.',h:'Bist du beim Sonntagsfrühstück dabei?',sh:'Philipp und ich schlafen nach der Gala im <a href="https://www.gastwerk.com/" target="_blank" rel="noopener" style="color:var(--gold)">Hotel Gastwerk</a>, ca. 15 Min. zu Fuß vom TBA. Vielleicht ist das auch was für dich? Dann könnten wir am Sonntag noch zusammen frühstücken!',after:'Du reist am Freitag an? Sag Bescheid, vielleicht sehen wir uns ja auch schon vorher!',o:['Ja','Vielleicht. Ich sag noch Bescheid','Nein'],lab:['Ja, ich frühstücke mit!','Vielleicht, ich sag noch Bescheid.','Nein, diesmal nicht.'],lcd:'Kaffee wird gekocht'},
- {id:'mail',req:true,t:'text',lbl:'Letzte Frage',h:'Wie erreiche ich dich am besten?',get s(){return a.zu===MAYBE?'Mail-Adresse oder Handynummer (für WhatsApp). Dann kann ich dich vor dem 10. Januar kurz erinnern. Sehe nur ich.':'Mail-Adresse oder Handynummer (für WhatsApp). Nur falls sich etwas ändert. Sehe nur ich.'},ph:'Mail oder Handynummer',lcd:'Kontakt wird gespeichert'},
+ {id:'mail',req:true,t:'text',lbl:'Letzte Frage',h:'Wie erreiche ich dich am besten?',get s(){return a.zu===MAYBE?'Mail-Adresse oder Handynummer (für WhatsApp). Dann kann ich dich vor dem 3. Januar kurz erinnern. Sehe nur ich.':'Mail-Adresse oder Handynummer (für WhatsApp). Nur falls sich etwas ändert. Sehe nur ich.'},ph:'Mail oder Handynummer',lcd:'Kontakt wird gespeichert'},
 ];
 const ONLY_NO=new Set(['name','zu']);
 let a={}, other={}, step=-1, sent=false;
@@ -260,7 +260,7 @@ function render(dir){
 
 function summary(dir){
   const f=flow();lcd(a.zu===NO?'Akku ein anderes Mal laden.':a.zu===MAYBE?'Vorfreude im Standby.':'Fast voll. Bereit zum Senden.');
-  const rows=f.filter(q=>q.t!=='info').map(q=>`<div><b>${esc(q.lbl)}</b>${esc(val(q)||'–')}</div>`).join('');
+  const rows=f.filter(q=>q.t!=='info').map(q=>{const v=val(q),i=q.o&&q.lab?q.o.indexOf(v):-1;return `<div><b>${esc(q.lbl)}</b>${esc((i>=0?q.lab[i]:v)||'–')}</div>`}).join('');
   const c=card(`<p class="lbl">Fast geschafft</p><h2>${a.zu===NO?'Schade! Trotzdem danke fürs Bescheidsagen. Ist okay.':a.zu===MAYBE?'Alles klar, kein Stress.':'Alles richtig so?'}</h2>${a.zu===MAYBE?'<p class="sub">Öffne den Link einfach nochmal, sobald du es weißt. Dann kommen die restlichen Fragen.</p>':''}
     <div class="sum">${rows}</div>
     <p class="err"></p><div class="nav"><button class="back" id="bk" aria-label="Zurück">←</button><button class="btn" id="send">Absenden</button></div>`,dir);
@@ -280,7 +280,7 @@ function summary(dir){
 function thanks(){
   lcd(a.zu===NO?'Nachricht gesendet. Schade!':a.zu===MAYBE?'Standby. Bis bald!':'Vorfreude 100 %. Wir sehen uns!');
   const first=esc((a.name||'').split(' ')[0]);
-  const c=card(a.zu===MAYBE?`<p class="lbl">Standby</p><h2>Danke, ${first}!</h2><p class="sub">Öffne den Link einfach nochmal, sobald du es weißt. Spätestens bis 10. Januar.</p><p class="sub">Ich würde mich wirklich freuen! · Philli</p>`:a.zu===NO?`<p class="lbl">Gesendet</p><h2>Danke, ${first}!</h2><p class="sub">Wir trinken einen auf dich mit. Falls sich was ändert: einfach schreiben!</p>`
+  const c=card(a.zu===MAYBE?`<p class="lbl">Standby</p><h2>Danke, ${first}!</h2><p class="sub">Öffne den Link einfach nochmal, sobald du es weißt. Spätestens bis 3. Januar.</p><p class="sub">Ich würde mich wirklich freuen! · Philli</p>`:a.zu===NO?`<p class="lbl">Gesendet</p><h2>Danke, ${first}!</h2><p class="sub">Wir trinken einen auf dich mit. Falls sich was ändert: einfach schreiben!</p>`
     :`<p class="lbl">Voll aufgeladen</p><p class="big">100 %<br>Vorfreude</p><h2 style="margin-top:14px">Danke, ${first}! Wir sehen uns!</h2><p class="sub">Du bist auf der Liste.</p>
       <p class="sub">Falls sich etwas ändert, melde ich mich bei dir.</p>
       ${cardData?'<p class="sub">So hängt deine Karte an der Fotowand:</p><img src="'+cardData+'" alt="Deine Karte" style="width:100%;max-width:300px;display:block;margin:14px auto 0;border-radius:6px">':'<p class="sub">Dein Foto fehlt noch. Öffne den Link einfach nochmal, wenn du eins hast. Sonst fehlst du an der Fotowand!</p>'}`,1);

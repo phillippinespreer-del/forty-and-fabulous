@@ -205,7 +205,7 @@ function render(dir){
     <input type="text" id="nn" maxlength="60" autocomplete="family-name" placeholder="Nachname" aria-label="Nachname" value="${esc(a.nn||'')}" style="margin-top:10px">
     <p class="sub" style="font-size:14px">Deine Angaben sehe nur ich. Ich nutze sie nur für die Party und lösche sie danach.</p>`;
   else if(q.t==='karte')body=`<input type="file" id="file" accept="image/*" style="position:absolute;left:-9999px">
-    <div class="share" style="margin-top:16px"><label for="file" class="btn" id="pick">${PHOTO?'Anderes Foto wählen':'Foto auswählen'}</label></div>
+    <div class="share" style="margin-top:16px;justify-items:center"><label for="file" class="btn" id="pick" style="min-height:44px;padding:0 26px">${PHOTO?'Anderes Foto wählen':'Foto auswählen'}</label></div>
     <p class="sub" style="margin-top:22px;font-style:normal;color:var(--ink)"><b>${esc(q.q2)}</b></p>
     <input type="text" id="in" maxlength="160" autocomplete="off" placeholder="${esc(q.ph)}" value="${esc(a[q.id]||'')}" style="margin-top:10px">
     <p class="sub">${esc(q.s2)}</p>

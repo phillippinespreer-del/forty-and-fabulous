@@ -97,10 +97,8 @@ const Q=[
  {id:'essen',req:true,e:'189399144',t:'multi',other:true,lbl:'Buffet-Radar',h:'Was isst du nicht?',s:'Mehrfachwahl. Mit 40 verträgt man ja nicht mehr alles.',o:['Nix, ich esse alles','Vegetarisch','Vegan','Glutenfrei','Laktosefrei'],lcd:'Buffet wird kalibriert'},
  {id:'crisis',req:true,e:'1983713763',t:'text',lbl:'Für die Fotowand',h:'Was dachte dein 16-jähriges Ich, wie du mit 40 bist?',s:'Das kommt in eine Sprechblase neben dein Teenie-Foto, ohne Namen. Bitte geheim halten!',ph:'Mit 40 bin ich …',lcd:'Zeitreise ins Jahr 16'},
  {id:'foto',t:'info',lbl:'Für die Fotowand',h:'Schick Philli ein Foto von dir mit ca. 16.',s:'Per WhatsApp oder Mail, bis 10. Januar. Am besten eins, auf dem man dich gut erkennt. Nur auf Papier? Abfotografieren reicht.',s2:'Auf der Party hängt dein Foto an der Wand, mit einer Sprechblase. Darin steht, was dein 16-jähriges Ich über dich mit 40 dachte. Wir spielen damit am Abend ein kleines Spiel.',lcd:'Fotoalbum wird geöffnet'},
- {id:'woher',req:true,e:'1625002776',t:'multi',other:true,lbl:'Fürs Namensschild',h:'Woher kennst du Philli?',s:'Kommt auch aufs Namensschild, z. B. „kennt Philli vom Tanzen“. Mehrfachwahl erlaubt.',o:['Schule','Studium','Arbeit','Familie','Tanzen','Kinder / Kita / Schule der Kids'],lcd:'Erinnerungen werden sortiert'},
  {id:'song',e:'245075411',t:'text',lbl:'Für den DJ',h:'Dein Abriss-Song?',s:'Bei welchem Lied gehst du garantiert ab? Titel und Interpret.',ph:'Titel – Interpret',lcd:'Bass wird hochgedreht'},
- {id:'schlaf',req:true,e:'1515849581',t:'one',lbl:'Partynacht',h:'Wo schläfst du nach der Gala?',s:'Damit wir Frühstück und Heimwege planen können.',o:['Im Gastwerk (und ich bin beim Sonntagsfrühstück dabei)','In einem anderen Hotel','Zu Hause, ich wohne in Hamburg','Weiß ich noch nicht'],lcd:'Kissen wird aufgeschüttelt'},
- {id:'fr',req:true,e:'1557861873',t:'one',lbl:'Freitag, 19.02.',h:'Reist du schon am Freitag an?',s:'Dann können wir uns vielleicht schon vor der Party sehen.',o:['Nein, ich komme am Samstag','Ja, lass auf jeden Fall schon vor der Party treffen!'],lab:['Nein, ich komme am Samstag.','Ja! Lass uns auf jeden Fall schon vor der Party treffen.'],lcd:'Vorglühen wird geplant'},
+ {id:'schlaf',req:true,e:'1515849581',t:'one',lbl:'Sonntag, 21.02.',h:'Bist du beim Sonntagsfrühstück dabei?',s:'Philli und Philipp schlafen nach der Gala im Hotel Gastwerk, ca. 15 Minuten zu Fuß vom TBA. Vielleicht ist das auch was für dich? Am Sonntag frühstücken wir dort zusammen.',extra:'<div class="share"><a class="btn ghost" href="https://www.gastwerk.com/" target="_blank" rel="noopener">Zum Hotel Gastwerk</a></div>',after:'Du reist am Freitag an? Sag Bescheid, vielleicht sehen wir uns ja auch schon vorher!',o:['Ja','Vielleicht','Nein'],lab:['Ja, ich frühstücke mit!','Vielleicht','Nein, diesmal nicht'],lcd:'Kaffee wird gekocht'},
  {id:'mail',req:true,e:'700431336',t:'text',inp:'email',lbl:'Letzte Frage',h:'Deine Mail-Adresse?',s:'Darüber schicke ich dir vor der Party alle Infos zu Ablauf, Essen und Hotel.',ph:'name@beispiel.de',lcd:'Postfach wird gesucht'}
 ];
 const ONLY_NO=new Set(['name','zu']);
@@ -132,7 +130,6 @@ function params(){
     // Formular verlangt diese Felder: Platzhalter, damit Absagen/Vielleicht nicht verloren gehen
     p.append('entry.1847876771','Allein');
     p.append('entry.1983713763','–');
-    p.append('entry.1625002776','__other_option__');p.append('entry.1625002776.other_option_response','–');
     p.append('entry.700431336','–');
   }
   return p;
@@ -175,7 +172,7 @@ function render(dir){
       <button type="button" class="btn ghost" id="cp">Link kopieren</button></div>`;
   }
   const auto=q.t==='one';
-  const c=card(`<p class="lbl">${esc(q.lbl)} · ${step+1}/${f.length}</p><h2>${esc(q.h)}${q.req?' *':''}</h2><p class="sub">${esc(q.s)}</p>${body}<p class="err" id="err"></p>
+  const c=card(`<p class="lbl">${esc(q.lbl)} · ${step+1}/${f.length}</p><h2>${esc(q.h)}${q.req?' *':''}</h2><p class="sub">${esc(q.s)}</p>${q.extra||''}${body}${q.after?`<p class="sub" style="margin-top:16px">${esc(q.after)}</p>`:''}<p class="err" id="err"></p>
     <div class="nav"><button class="back" id="bk" aria-label="Zurück">←</button>${auto?(a[q.id]?'<button class="btn" id="nx">Weiter</button>':''):q.t==='info'?'<button class="btn" id="nx">Mach ich!</button>':`<button class="btn" id="nx">${q.req||val(q)?'Weiter':'Überspringen'}</button>`}</div>`,dir);
   c.querySelector('#bk').onclick=()=>go(step-1,-1);
   const nx=c.querySelector('#nx');

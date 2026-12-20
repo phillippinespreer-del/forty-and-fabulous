@@ -132,7 +132,7 @@ function drawCard(cv,img,text){
 function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u})}
 function scaled(img,max){const r=Math.min(1,max/Math.max(img.width,img.height));const cv=document.createElement('canvas');cv.width=Math.round(img.width*r);cv.height=Math.round(img.height*r);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);return cv}
 
-const YES='Ja! Ich hole schon mal das Glitzerzeug raus.', MAYBE='Vielleicht. Ich sage bis 3.01.2027 endgültig Bescheid.', NO='Nein, leider nicht. (Ich verpasse was, ich weiß.)';
+const YES='Ja! Ich hole schon mal das Glitzerzeug raus.', MAYBE='Vielleicht. Ich sage bis 5.1.2027 endgültig Bescheid.', NO='Nein, leider nicht. (Ich verpasse was, ich weiß.)';
 const Q=[
  {id:'name',e:'1338172768',t:'name',req:true,lbl:'Zu dir',h:'Wer bist du?',s:'Aufs Namensschild kommt nur dein Vorname. Der Nachname ist nur für mich.',lcd:'Verbindung wird hergestellt …'},
  {id:'zu',e:'1605151457',t:'one',req:true,lbl:'Die große Frage',h:'Kommst du zur Gala?',s:'Besser is’ das.',o:[YES,MAYBE,NO],lab:[YES,'Vielleicht. Ich sage bis 05.01. endgültig Bescheid.',NO],lcd:'Herzklopfen …'},

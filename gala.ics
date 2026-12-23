@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Forty and Fabulous Gala//DE
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:forty-and-fabulous-gala-20270220@phillippinespreer-del.github.io
+DTSTAMP:20261223T190000Z
+DTSTART:20270220T180000Z
+DTEND:20270221T010000Z
+SUMMARY:Forty & Fabulous Gala
+LOCATION:TBA\, Gaußstraße 136\, 22765 Hamburg
+DESCRIPTION:Phillis 40. Geburtstag. Dresscode: Gala-Glanz im Wohlfühl-Modus. Infos: https://phillippinespreer-del.github.io/forty-and-fabulous/
+URL:https://phillippinespreer-del.github.io/forty-and-fabulous/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Forty & Fabulous Gala
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

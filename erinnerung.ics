@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Forty and Fabulous Gala//DE
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:forty-and-fabulous-erinnerung-20270105@phillippinespreer-del.github.io
+DTSTAMP:20261223T190000Z
+DTSTART:20270105T170000Z
+DTEND:20270105T173000Z
+SUMMARY:Forty & Fabulous Gala: zu- oder absagen
+DESCRIPTION:Heute ist der letzte Tag\, um Philli zu- oder abzusagen: https://phillippinespreer-del.github.io/forty-and-fabulous/
+URL:https://phillippinespreer-del.github.io/forty-and-fabulous/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Forty & Fabulous Gala: zu- oder absagen
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

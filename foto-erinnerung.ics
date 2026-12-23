@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Forty and Fabulous Gala//DE
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:forty-and-fabulous-foto-20270103@phillippinespreer-del.github.io
+DTSTAMP:20261223T190000Z
+DTSTART:20270103T170000Z
+DTEND:20270103T173000Z
+SUMMARY:Forty & Fabulous Gala: Foto hochladen und Zusage abschicken
+DESCRIPTION:Teenie-Foto hochladen\, dann ist deine Zusage abgeschickt. Frist: 5. Januar. https://phillippinespreer-del.github.io/forty-and-fabulous/
+URL:https://phillippinespreer-del.github.io/forty-and-fabulous/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Foto hochladen und Zusage abschicken
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

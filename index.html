@@ -280,10 +280,10 @@ function summary(dir){
 function thanks(){
   lcd(a.zu===NO?'Nachricht gesendet. Schade!':a.zu===MAYBE?'Standby. Bis bald!':'Vorfreude 100 %. Wir sehen uns!');
   const first=esc((a.name||'').split(' ')[0]);
-  const c=card(a.zu===MAYBE?`<p class="lbl">Standby</p><h2>Danke, ${first}!</h2><p class="sub">Öffne den Link einfach nochmal, sobald du es weißt. Spätestens bis 5. Januar.</p><p class="sub">Ich würde mich wirklich freuen! · Philli</p>`:a.zu===NO?`<p class="lbl">Gesendet</p><h2>Danke, ${first}!</h2><p class="sub">Wir trinken einen auf dich mit. Falls sich was ändert: einfach schreiben!</p>`
+  const c=card(a.zu===MAYBE?`<p class="lbl">Standby</p><h2>Danke, ${first}!</h2><p class="sub">Öffne den Link einfach nochmal, sobald du es weißt. Spätestens bis 5. Januar.</p><p class="sub">Ich würde mich wirklich freuen! · Philli</p><p class="sub" style="margin-top:22px;color:var(--gold)">✓ Fertig! Du kannst die Seite jetzt schließen.</p>`:a.zu===NO?`<p class="lbl">Gesendet</p><h2>Danke, ${first}!</h2><p class="sub">Wir trinken einen auf dich mit. Falls sich was ändert: einfach schreiben!</p><p class="sub" style="margin-top:22px;color:var(--gold)">✓ Fertig! Du kannst die Seite jetzt schließen.</p>`
     :`<p class="lbl">Voll aufgeladen</p><p class="big">100 %<br>Vorfreude</p><h2 style="margin-top:14px">Danke! Ich freue mich schon sehr auf dich!</h2><p class="sub">Du bist auf der Liste.</p>
       <p class="sub">Falls sich etwas ändert, melde ich mich bei dir.</p>
-      ${cardData?'<p class="sub">So hängt deine Karte an der Fotowand:</p><img src="'+cardData+'" alt="Deine Karte" style="width:100%;max-width:300px;display:block;margin:14px auto 0;border-radius:6px">':'<p class="sub">Dein Foto fehlt noch. Öffne den Link einfach nochmal, wenn du eins hast. Sonst fehlst du an der Fotowand!</p>'}`,1);
+      <p class="sub" style="margin-top:22px;color:var(--gold)">✓ Fertig! Du kannst die Seite jetzt schließen.</p>`,1);
   battery();
 }
 

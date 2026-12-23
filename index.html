@@ -142,7 +142,7 @@ const Q=[
  {id:'crisis',req:true,e:'1983713763',t:'karte',lbl:'Für die Fotowand',h:'Deine Karte für die Fotowand',s:'Lade ein Foto von dir mit ca. 16 Jahren hoch, auf dem man dich gut erkennt.',q2:'Was dachte dein 16-jähriges Ich, wie du mit 40 bist?',s2:'Auf der Party hängt deine Karte an der Wand, ohne Namen. Wir spielen damit am Abend ein kleines Spiel.',ph:'Mit 40 bin ich …',lcd:'Zeitreise ins Jahr 16'},
  {id:'song',e:'245075411',t:'text',lbl:'Für den DJ',h:'Dein Abriss-Song?',s:'Bei welchem Lied gehst du garantiert ab? Titel und Interpret.',ph:'Titel – Interpret',lcd:'Bass wird hochgedreht'},
  {id:'schlaf',req:true,e:'1515849581',t:'one',lbl:'Sonntag, 21.02.',h:'Bist du beim Sonntagsfrühstück dabei?',sh:'Philipp und ich schlafen nach der Gala im <a href="https://www.gastwerk.com/" target="_blank" rel="noopener" style="color:var(--gold)">Hotel Gastwerk</a>, ca. 15 Min. zu Fuß vom TBA. Vielleicht ist das auch was für dich? Dann könnten wir am Sonntag noch zusammen frühstücken!',after:'Du reist am Freitag an? Sag Bescheid, vielleicht sehen wir uns ja auch schon vorher!',o:['Ja','Vielleicht. Ich sag noch Bescheid','Nein'],lab:['Ja, ich frühstücke mit!','Vielleicht, ich sag noch Bescheid.','Nein, diesmal nicht.'],lcd:'Kaffee wird gekocht'},
- {id:'mail',req:true,t:'text',lbl:'So erreiche ich dich',h:'Wie erreiche ich dich am besten?',get s(){return a.zu===MAYBE?'Mail-Adresse oder Handynummer (für WhatsApp). Dann kann ich dich vor dem 5. Januar kurz erinnern. Sehe nur ich.':'Mail-Adresse oder Handynummer (für WhatsApp). Nur falls sich etwas ändert. Sehe nur ich.'},ph:'Mail oder Handynummer',lcd:'Kontakt wird gespeichert'},
+ {id:'mail',req:true,t:'text',lbl:'So erreiche ich dich',sumLbl:'So erreichst du mich',h:'Wie erreiche ich dich am besten?',get s(){return a.zu===MAYBE?'Mail-Adresse oder Handynummer (für WhatsApp). Dann kann ich dich vor dem 5. Januar kurz erinnern. Sehe nur ich.':'Mail-Adresse oder Handynummer (für WhatsApp). Nur falls sich etwas ändert. Sehe nur ich.'},ph:'Mail oder Handynummer',lcd:'Kontakt wird gespeichert'},
 ];
 const ONLY_NO=new Set(['name','zu']);
 let a={}, other={}, step=-1, sent=false;
@@ -261,7 +261,7 @@ function render(dir){
 
 function summary(dir){
   const f=flow();lcd(a.zu===NO?'Akku ein anderes Mal laden.':a.zu===MAYBE?'Vorfreude im Standby.':'Fast voll. Bereit zum Senden.');
-  const rows=f.filter(q=>q.t!=='info').map(q=>{const v=val(q),i=q.o&&q.lab?q.o.indexOf(v):-1;return `<div><b>${esc(q.lbl)}</b>${esc((i>=0?q.lab[i]:v)||'–')}</div>`}).join('');
+  const rows=f.filter(q=>q.t!=='info').map(q=>{const v=val(q),i=q.o&&q.lab?q.o.indexOf(v):-1;return `<div><b>${esc((q.sumLbl||q.lbl))}</b>${esc((i>=0?q.lab[i]:v)||'–')}</div>`}).join('');
   const c=card(`<p class="lbl">Fast geschafft</p><h2>${a.zu===NO?'Schade! Trotzdem danke fürs Bescheidsagen. Ist okay.':a.zu===MAYBE?'Alles klar, kein Stress.':'Alles richtig so?'}</h2>${a.zu===MAYBE?'<p class="sub">Öffne den Link einfach nochmal, sobald du es weißt. Dann kommen die restlichen Fragen.</p>':''}
     <div class="sum">${rows}</div>
     <p class="err"></p><div class="nav"><button class="back" id="bk" aria-label="Zurück">←</button><button class="btn" id="send">Absenden</button></div>`,dir);

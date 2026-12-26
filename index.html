@@ -90,7 +90,7 @@ const FORM='https://docs.google.com/forms/d/e/1FAIpQLSfba2G07qL4fAQwXOgAYRjda78Q
 const PAGE='https://phillippinespreer-del.github.io/forty-and-fabulous/';
 const FALLBACK='https://forms.gle/QWSWnhTj7uQGnBvT7';
 const UPLOAD='https://script.google.com/macros/s/AKfycbyF3NqzTE6vxYtMmjbyHeOMInqPDZG4S0ekh8gVtExcUp7xwKrMliNAUuUUjrq43wfD/exec'; // Google-Apps-Script-Web-App (Fotowand Gala)
-let PHOTO=null, noPhoto=false, cardData=null;
+let PHOTO=null, noPhoto=false, cardData=null, needPhoto=false;
 const MM=1240/105;
 async function fontsReady(){try{await Promise.all(["400 40px 'Press Start 2P'","500 40px 'Playfair Display'","400 40px VT323","400 40px Limelight"].map(x=>document.fonts.load(x)));}catch(e){}}
 function cardText(t){t=(t||'').trim().replace(/^mit\s*40\s*bin\s*ich\s*(\.\.\.|…)?\s*/i,'');return t}
@@ -187,7 +187,7 @@ function card(html,dir){
   battery();return c;
 }
 
-function go(n,dir){try{document.activeElement&&document.activeElement.blur()}catch(e){}step=n;if(step>=0&&!sent)save();render(dir||1)}
+function go(n,dir){try{document.activeElement&&document.activeElement.blur()}catch(e){}if(a.zu===YES&&!PHOTO){const ki=flow().findIndex(q=>q.t==='karte');if(ki>=0&&n>ki){n=ki;needPhoto=true}}step=n;if(step>=0&&!sent)save();render(dir||1)}
 
 function render(dir){
   const f=flow();
@@ -207,7 +207,7 @@ function render(dir){
     <input type="text" id="nn" maxlength="60" autocomplete="family-name" placeholder="Nachname" aria-label="Nachname" value="${esc(a.nn||'')}" style="margin-top:10px">
     <p class="sub" style="font-size:14px">Deine Angaben sehe nur ich. Ich nutze sie nur für die Party und lösche sie danach.</p>`;
   else if(q.t==='karte')body=`<input type="file" id="file" accept="image/*" style="position:absolute;left:-9999px">
-    <div class="share" style="margin-top:16px;justify-items:center"><label for="file" class="btn" id="pick" style="min-height:44px;padding:0 26px">${PHOTO?'Anderes Foto wählen':'Foto auswählen'}</label></div><p class="err" id="perr" style="min-height:0;line-height:1.45;flex-shrink:0;text-align:center"></p>
+    <div class="share" style="margin-top:16px;justify-items:center"><label for="file" class="btn" id="pick" style="min-height:44px;padding:0 26px">${PHOTO?'Anderes Foto wählen':'Foto auswählen'}</label></div><p class="err" id="perr" style="min-height:0;line-height:1.45;flex-shrink:0;text-align:center">${needPhoto&&!PHOTO?'Dein Foto ist nicht mehr da (die Seite wurde neu geladen). Bitte wähle es nochmal aus.':''}</p>
     <p class="sub" style="margin-top:22px;font-style:normal;color:var(--ink)"><b>${esc(q.q2)}</b></p>
     <input type="text" id="in" maxlength="160" autocomplete="off" placeholder="${esc(q.ph)}" value="${esc(a[q.id]||'')}" style="margin-top:10px">
     <p class="sub">${esc(q.s2)}</p>
@@ -270,9 +270,11 @@ function summary(dir){
   sb.onclick=async()=>{
     sb.disabled=true;sb.innerHTML='<span class="spin"></span>Sende …';lcd('Sende … bitte kurz warten.');
     try{
+      if(a.zu===YES&&!PHOTO){sb.disabled=false;sb.textContent='Absenden';go(flow().findIndex(q=>q.t==='karte'),-1);return}
+      if(a.zu===YES&&PHOTO){const cv=document.createElement('canvas');await fontsReady();drawCard(cv,PHOTO,a.crisis||'');cardData=cv.toDataURL('image/jpeg',.9);
+        if(UPLOAD){sb.innerHTML='<span class="spin"></span>Lade Karte hoch …';lcd('Karte lädt. Seite offen lassen.');await fetch(UPLOAD,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({name:a.name||'',text:a.crisis||'',karte:cardData.split(',')[1],foto:PHOTO.toDataURL('image/jpeg',.88).split(',')[1]})})}
+        sb.innerHTML='<span class="spin"></span>Sende …';lcd('Fast geschafft …');}
       await fetch(FORM,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:params().toString()});
-      if(a.zu===YES&&PHOTO){try{const cv=document.createElement('canvas');await fontsReady();drawCard(cv,PHOTO,a.crisis||'');cardData=cv.toDataURL('image/jpeg',.9);
-        if(UPLOAD){sb.innerHTML='<span class="spin"></span>Lade Karte hoch …';lcd('Karte lädt. Seite offen lassen.');await fetch(UPLOAD,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({name:a.name||'',text:a.crisis||'',karte:cardData.split(',')[1],foto:PHOTO.toDataURL('image/jpeg',.88).split(',')[1]})})}}catch(e){}}
       sent=true;try{localStorage.removeItem('mcg-draft')}catch(e){}thanks();
     }catch(e){sb.disabled=false;sb.textContent='Nochmal senden';c.querySelector('.err').textContent='Kein Netz? Bitte nochmal tippen.'}
   };
